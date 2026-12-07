@@ -77,6 +77,16 @@ h1{font-size:clamp(22px,5vw,30px);margin:0;line-height:1.1;flex:1 1 100%}
 .w.oops,.k.oops{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
+/* compact song (Happy Birthday): letters written together like DDEDGF# */
+.notes.compact{gap:0;align-items:baseline;font-size:clamp(40px,11vw,60px);font-weight:700;letter-spacing:1px;line-height:1.1}
+.n.c{width:auto;display:inline-block;padding:0 2px;border-radius:10px;transition:transform .12s}
+.n.c sup{font-size:.5em}
+.n.c.csh{color:#222!important}
+.n.c.chi{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+.cgap{display:inline-block;width:.45em}
+.n.c.on{transform:scale(1.25);background:#ede7f6}
+.n.c.done{opacity:.3}
+.n.c.next{background:#c8f7c5;animation:none}
 /* game */
 .title small{margin-left:auto}
 .score{background:#ffd54f;color:#3b2f00;border-radius:999px;padding:3px 12px;font-size:16px;font-weight:700;white-space:nowrap}
@@ -121,7 +131,7 @@ const SONGS=[
   ['D D D , E G G','lit - tle lamb, lit - tle lamb'],
   ['E D C D E E E','Ma - ry had a lit - tle lamb, its'],
   ['E D D E D C','fleece was white as snow']]},
- {id:'hb',icon:'🎂',short:'Birthday',name:'Happy Birthday',hint:'Start on the orange D (Re). F# is the black key right of F.',lines:[
+ {id:'hb',compact:true,icon:'🎂',short:'Birthday',name:'Happy Birthday',hint:'Start on the orange D. F# = black key right of F. Underlined = the high one (right side).',lines:[
   ['D D E D G F#','Hap - py birth - day to you'],
   ['D D E D A G','Hap - py birth - day to you'],
   ['D D D^ B G F# E','Hap - py birth - day dear ___'],
@@ -218,6 +228,11 @@ function renderTabs(){
 }
 tabsEl.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)open(t.dataset.id);});
 
+function cnote(t){
+  if(t===',')return '<span class="cgap"></span>';
+  const L=t[0],sh=t.includes('#'),hi=t.endsWith('^');
+  return `<span class="n c${sh?' csh':''}${hi?' chi':''}" data-note="${tok2note(t)}" style="color:${L==='E'?'#c9a800':HEX[L]}">${sh?'F<sup>#</sup>':L}</span>`;
+}
 function bubble(t){
   if(t===',')return '<div class="gap"></div>';
   const L=t[0],sh=t.includes('#'),hi=t.endsWith('^'),n=tok2note(t);
@@ -240,7 +255,7 @@ function open(id){
     <button class="btn turn" id="myturn">🎮 Play game</button>
     <button class="btn small" id="speed">${slow?'🐢 Slow':'🐇 Normal'}</button>
     <div class="hud" id="hud"><span id="hPts">🎯 0</span><span id="hStreak">🔥 0</span><span id="hLeft"></span></div></div>
-    ${cur.lines.map(([n,ly])=>`<div class="line"><div class="notes">${n.split(' ').map(bubble).join('')}</div>${ly?`<div class="ly">${ly}</div>`:''}</div>`).join('')}`;
+    ${cur.lines.map(([n,ly])=>`<div class="line"><div class="notes${cur.compact?' compact':''}">${n.split(' ').map(cur.compact?cnote:bubble).join('')}</div>${ly?`<div class="ly">${ly}</div>`:''}</div>`).join('')}`;
   seq=[...main.querySelectorAll('.n')];
   document.getElementById('listen').onclick=()=>mode==='listen'?stop():listen();
   document.getElementById('myturn').onclick=()=>mode==='turn'?stop():myTurn();
