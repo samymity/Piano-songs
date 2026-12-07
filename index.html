@@ -49,6 +49,15 @@ h2{font-size:24px;margin:0 0 2px;font-weight:600}
 .more{margin-top:16px}
 .card.tw{background:#f3f9ff;border-color:#d6eafc}.card.od{background:#f4fff6;border-color:#d4f0da}.card.jb{background:#fff5f7;border-color:#fbd9e1}
 .links{background:#fffbea;border-color:#fdeeb0}.links ul{margin:4px 0;padding-left:22px;font-size:18px}.links a{color:#5e35b1;font-weight:600}
+.n{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.b{transition:transform .12s}
+.n.on .b{transform:scale(1.3);box-shadow:0 0 0 4px #fff,0 0 0 8px currentColor}
+.n.on .b:not(.sharp){color:#fff}
+.play{font:600 18px Fredoka,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 18px;margin:0 0 10px;background:#5e35b1;color:#fff;cursor:pointer;box-shadow:inset 0 -3px 0 #0003}
+.play.stop{background:#e53935}
+#kb [data-note]{cursor:pointer}
+#kb .down{opacity:.55}
+.tip{font-size:15px;color:var(--soft);margin:0 0 6px}
 @media(max-width:600px){.b{width:38px;height:38px;font-size:20px}.n{width:38px}.notes{gap:5px}}
 @media print{
   @page{size:auto;margin:8mm}
@@ -63,6 +72,13 @@ h2{font-size:24px;margin:0 0 2px;font-weight:600}
   #kb{height:180px}#st{height:150px}
 }
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5e35b1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Piano Songs">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <main class="sheet">
@@ -108,6 +124,7 @@ h2{font-size:24px;margin:0 0 2px;font-weight:600}
 
   <section class="band kb">
     <h2>Find the notes</h2>
+    <p class="tip">Tap a key to hear it! Tap any colored note in a song too.</p>
     <svg id="kb" viewBox="0 0 640 200" role="img" aria-label="Piano keyboard with C D E F G A B and Sa Re Ga Ma Pa Dha Ni labels"></svg>
   </section>
 
@@ -151,7 +168,8 @@ const bubble=(t,sar)=>{
   const style=sharp?'':` style="background:${COL[L]};${hi?'outline-color:#fff':''}"`;
   const label=sharp?'F#':L;
   const under=sar&&!sharp?`<span class="s">${SAR[L]}</span>`:(hi?'<span class="up">high</span>':(sharp?'<span class="up">black</span>':''));
-  return `<div class="n"><div class="${cls}"${style}>${label}</div>${under}</div>`;
+  const nt=L+(sharp?'#':'')+(hi?5:4);
+  return `<div class="n" data-note="${nt}"><div class="${cls}"${style}>${label}</div>${under}</div>`;
 };
 const song=(lines,sar)=>lines.map(l=>`<div class="line"><div class="notes">${l.n.split(' ').map(t=>bubble(t,sar)).join('')}</div><div class="ly">${l.ly}</div></div>`).join('');
 document.getElementById('mary').innerHTML=song(mary,true);
@@ -190,19 +208,64 @@ const kw=640/whites.length, kh=190;
 let k='';
 whites.forEach((L,i)=>{
   const x=i*kw, hi=i>=7, c=HEX[L];
-  k+=`<rect x="${x+1}" y="4" width="${kw-2}" height="${kh-6}" rx="8" fill="#fff" stroke="#3a3150" stroke-width="2"/>`;
+  k+=`<g data-note="${L}${hi?5:4}"><rect x="${x+1}" y="4" width="${kw-2}" height="${kh-6}" rx="8" fill="#fff" stroke="#3a3150" stroke-width="2"/>`;
   k+=`<circle cx="${x+kw/2}" cy="${kh-58}" r="22" fill="${c}"${hi?' stroke="#fff" stroke-width="3"':''}/>`;
   if(hi)k+=`<circle cx="${x+kw/2}" cy="${kh-58}" r="15" fill="none" stroke="#fff" stroke-width="3"/>`;
   k+=`<text x="${x+kw/2}" y="${kh-50}" text-anchor="middle" font-size="24" font-weight="700" fill="${L==='E'?'#3b2f00':'#fff'}">${L}</text>`;
-  k+=`<text x="${x+kw/2}" y="${kh-14}" text-anchor="middle" font-size="17" font-weight="600" fill="#3a3150">${hi?'high '+SAR[L]:SAR[L]}</text>`;
+  k+=`<text x="${x+kw/2}" y="${kh-14}" text-anchor="middle" font-size="17" font-weight="600" fill="#3a3150">${hi?'high '+SAR[L]:SAR[L]}</text></g>`;
 });
 /* black keys sit after C D F G A (and high C) */
 [0,1,3,4,5,7].forEach(i=>{
-  const x=(i+1)*kw-kw*0.3, isFs=i===3;
-  k+=`<rect x="${x}" y="4" width="${kw*0.6}" height="98" rx="5" fill="#222"${isFs?' stroke="#43a047" stroke-width="4"':''}/>`;
+  const x=(i+1)*kw-kw*0.3, isFs=i===3, bn=['C#4','D#4',,'F#4','G#4','A#4',,'C#5'][i];
+  k+=`<g data-note="${bn}"><rect x="${x}" y="4" width="${kw*0.6}" height="98" rx="5" fill="#222"${isFs?' stroke="#43a047" stroke-width="4"':''}/>`;
   if(isFs)k+=`<text x="${x+kw*0.3}" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">F#</text>`;
+  k+='</g>';
 });
 document.getElementById('kb').innerHTML=k;
+
+/* ---- sound ---- */
+let ac;
+const FREQ=n=>{const i={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11}[n.slice(0,-1)];return 440*Math.pow(2,(i+12*(+n.slice(-1)+1)-69)/12);};
+function tone(n){
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime,f=FREQ(n),out=ac.createGain();
+  out.gain.setValueAtTime(0.0001,t);out.gain.exponentialRampToValueAtTime(0.35,t+0.01);out.gain.exponentialRampToValueAtTime(0.0001,t+1.4);
+  out.connect(ac.destination);
+  [[1,'triangle',1],[2,'sine',.35],[3,'sine',.12]].forEach(([m,type,v])=>{
+    const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f*m;g.gain.value=v;o.connect(g).connect(out);o.start(t);o.stop(t+1.5);
+  });
+}
+const flash=(el,cls,ms)=>{el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms);};
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('[data-note]');if(!el)return;
+  tone(el.dataset.note);flash(el,el.closest('#kb')?'down':'on',250);
+});
+
+/* ---- play buttons ---- */
+let timer=null,current=null;
+function stop(){clearTimeout(timer);timer=null;if(current){current.textContent='▶ Play';current.classList.remove('stop');}document.querySelectorAll('.n.on').forEach(n=>n.classList.remove('on'));current=null;}
+document.querySelectorAll('.card').forEach(card=>{
+  const btn=document.createElement('button');btn.className='play';btn.textContent='▶ Play';
+  card.querySelector('.hint').after(btn);
+  btn.onclick=()=>{
+    const was=current===btn;stop();if(was)return;
+    current=btn;btn.textContent='■ Stop';btn.classList.add('stop');
+    const items=[];card.querySelectorAll('.notes').forEach(row=>{row.querySelectorAll('.n,.gap').forEach(x=>items.push(x));items.push(null);});
+    let i=0;
+    const step=()=>{
+      document.querySelectorAll('.n.on').forEach(n=>n.classList.remove('on'));
+      if(i>=items.length){stop();return;}
+      const it=items[i++];
+      if(it&&it.dataset.note){tone(it.dataset.note);it.classList.add('on');it.scrollIntoView({block:'nearest',behavior:'smooth'});timer=setTimeout(step,520);}
+      else timer=setTimeout(step,it?260:420);
+    };
+    step();
+  };
+});
+
+/* ---- offline app ---- */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 
 /* staircase of Mary: height by step on the keyboard */
 const STEP={C:1,D:2,E:3,F:4,G:5};
