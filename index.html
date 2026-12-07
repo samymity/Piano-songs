@@ -152,12 +152,12 @@ const tok2note=t=>t[0]+(t.includes('#')?'#':'')+(t.endsWith('^')?5:4);
 /* ---------- storage ---------- */
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let stars=store.get('pianoStars',{});for(const k in stars)if(stars[k]===true)stars[k]=1;
-let points=store.get('pianoPoints',0);
-const LEVELS=[[0,'🐣 Beginner'],[150,'🎵 Music Kid'],[400,'⭐ Little Star'],[800,'🎹 Piano Pro'],[1400,'🌟 Super Star'],[2200,'👑 Piano Queen']];
+let points=store.get('pianoPoints1',null);if(points===null){points=Math.round(store.get('pianoPoints',0)/10);store.set('pianoPoints1',points);}
+const LEVELS=[[0,'🐣 Beginner'],[15,'🎵 Music Kid'],[40,'⭐ Little Star'],[80,'🎹 Piano Pro'],[140,'🌟 Super Star'],[220,'👑 Piano Queen']];
 const levelOf=p=>LEVELS.filter(l=>p>=l[0]).pop()[1];
 function showScore(b){const e=document.getElementById('score');e.textContent='🏆 '+points+' · '+levelOf(points);if(b){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');}}
 function addPoints(n,el,combo){
-  const before=levelOf(points);points+=n;store.set('pianoPoints',points);showScore(true);
+  const before=levelOf(points);points+=n;store.set('pianoPoints1',points);showScore(true);
   if(el){const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='pop'+(combo?' combo':'');p.textContent=(combo?'🔥 ':'')+'+'+n;
     p.style.left=(r.left+r.width/2-20)+'px';p.style.top=(r.top-10)+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),900);}
   return before!==levelOf(points);
@@ -289,13 +289,13 @@ function onKey(n){
   if(mode!=='turn')return;
   const want=seq[pos].dataset.note;
   if(n===want){
-    const el=seq[pos];streak++;let pts=10,combo=streak%5===0;if(combo)pts+=10;
+    const el=seq[pos];streak++;let pts=1,combo=streak%5===0;if(combo)pts+=1;
     round+=pts;addPoints(pts,el,combo);pos++;hud();
     if(pos>=seq.length)return win();mark();
   }else{press(want,'oops',300);streak=0;misses++;hud();}
 }
 function win(){
-  const id=cur.id,st=misses===0?3:misses<=3?2:1,bonus=st*20;
+  const id=cur.id,st=misses===0?3:misses<=3?2:1,bonus=st*2;
   round+=bonus;addPoints(bonus);const lvlUp=levelOf(points)!==startLevel;
   stop();stars[id]=Math.max(stars[id]||0,st);store.set('pianoStars',stars);renderTabs();
   document.getElementById('partyStars').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);
