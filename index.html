@@ -77,13 +77,25 @@ h1{font-size:clamp(22px,5vw,30px);margin:0;line-height:1.1;flex:1 1 100%}
 .w.oops,.k.oops{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
+/* game */
+.title small{margin-left:auto}
+.score{background:#ffd54f;color:#3b2f00;border-radius:999px;padding:3px 12px;font-size:16px;font-weight:700;white-space:nowrap}
+.score.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.25)}}
+.hud{display:none;gap:8px;flex-wrap:wrap;flex:1 1 100%}
+.hud.show{display:flex}
+.hud span{background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:17px;box-shadow:0 2px 0 #0001}
+.pop{position:fixed;z-index:5;font-weight:700;font-size:26px;color:#2e7d32;pointer-events:none;text-shadow:0 2px 0 #fff;animation:pop .9s forwards}
+.pop.combo{color:#e65100;font-size:30px}
+@keyframes pop{to{transform:translateY(-70px);opacity:0}}
+.pts{font-size:20px;font-weight:700;color:#5e35b1;margin:4px 0 12px}
 /* celebration */
 .party{position:fixed;inset:0;display:none;place-items:center;background:#2a214099;z-index:10}
 .party.show{display:grid}
 .party div{background:#fff;border-radius:28px;padding:26px 30px;text-align:center;max-width:320px}
 .party h2{font-size:34px;margin:0 0 6px}
 .party .big{font-size:60px;line-height:1}
-@media (max-width:420px){.b{width:40px;height:40px;font-size:20px}.n{width:40px}.notes{gap:5px}}
+@media (max-width:420px){.title small{display:none}.score{margin-left:auto}.b{width:40px;height:40px;font-size:20px}.n{width:40px}.notes{gap:5px}}
 @media (orientation:landscape) and (max-height:500px){
   .piano{height:42vh}.title,.hint{display:none}.tab{padding:6px 12px 7px;font-size:15px}
   h1{flex:0 1 auto;font-size:20px}.top{margin-bottom:6px}.btn{padding:6px 12px;font-size:15px}
@@ -93,12 +105,12 @@ h1{font-size:clamp(22px,5vw,30px);margin:0;line-height:1.1;flex:1 1 100%}
 </head>
 <body>
 <header>
-  <div class="title">🎹 My Piano Songs <small id="stars"></small></div>
+  <div class="title"><span style="white-space:nowrap">🎹 Piano Songs</span> <small id="stars"></small><span class="score" id="score"></span></div>
   <nav class="tabs" id="tabs" role="tablist"></nav>
 </header>
 <main id="main"></main>
 <section class="piano"><div class="keys" id="keys"></div></section>
-<div class="party" id="party"><div><div class="big">🌟</div><h2>Shabash!</h2><p id="partyText">You played the whole song!</p><button class="btn go" id="again">Play again</button></div></div>
+<div class="party" id="party"><div><div class="big" id="partyStars">🌟</div><h2 id="partyTitle">Shabash!</h2><p id="partyText">You played the whole song!</p><p class="pts" id="partyPts"></p><button class="btn go" id="again">Play again</button></div></div>
 
 <script>
 const HEX={C:'#e53935',D:'#fb8c00',E:'#fdd835',F:'#43a047',G:'#1e88e5',A:'#5e35b1',B:'#d81b60'};
@@ -139,7 +151,17 @@ const tok2note=t=>t[0]+(t.includes('#')?'#':'')+(t.endsWith('^')?5:4);
 
 /* ---------- storage ---------- */
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let stars=store.get('pianoStars',{});
+let stars=store.get('pianoStars',{});for(const k in stars)if(stars[k]===true)stars[k]=1;
+let points=store.get('pianoPoints',0);
+const LEVELS=[[0,'🐣 Beginner'],[150,'🎵 Music Kid'],[400,'⭐ Little Star'],[800,'🎹 Piano Pro'],[1400,'🌟 Super Star'],[2200,'👑 Piano Queen']];
+const levelOf=p=>LEVELS.filter(l=>p>=l[0]).pop()[1];
+function showScore(b){const e=document.getElementById('score');e.textContent='🏆 '+points+' · '+levelOf(points);if(b){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');}}
+function addPoints(n,el,combo){
+  const before=levelOf(points);points+=n;store.set('pianoPoints',points);showScore(true);
+  if(el){const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='pop'+(combo?' combo':'');p.textContent=(combo?'🔥 ':'')+'+'+n;
+    p.style.left=(r.left+r.width/2-20)+'px';p.style.top=(r.top-10)+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),900);}
+  return before!==levelOf(points);
+}
 
 /* ---------- sound ---------- */
 let ac;
@@ -191,8 +213,8 @@ const main=document.getElementById('main'),tabsEl=document.getElementById('tabs'
 let cur=null,seq=[],mode=null,pos=0,timer=null,slow=store.get('pianoSlow',false);
 
 function renderTabs(){
-  tabsEl.innerHTML=SONGS.map(s=>`<button class="tab" role="tab" data-id="${s.id}" aria-selected="${cur&&cur.id===s.id}">${s.icon} ${s.short}${stars[s.id]?' <span class="star">⭐</span>':''}</button>`).join('');
-  const n=Object.keys(stars).length;document.getElementById('stars').textContent=n?`⭐ × ${n}`:'';
+  tabsEl.innerHTML=SONGS.map(s=>`<button class="tab" role="tab" data-id="${s.id}" aria-selected="${cur&&cur.id===s.id}">${s.icon} ${s.short}${stars[s.id]?' <span class="star">'+'⭐'.repeat(stars[s.id])+'</span>':''}</button>`).join('');
+  const n=Object.values(stars).reduce((a,b)=>a+b,0);document.getElementById('stars').textContent=n?`⭐ ${n}`:'';showScore();
 }
 tabsEl.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)open(t.dataset.id);});
 
@@ -213,10 +235,11 @@ function open(id){
       <p>Print: <a href="my-piano-songs.pdf" target="_blank">song sheet</a> · <a href="weekly-practice-chart.pdf" target="_blank">practice chart</a></p></div>`;
     return;
   }
-  main.innerHTML=`<div class="top"><h1>${cur.icon} ${cur.name}${stars[cur.id]?' ⭐':''}</h1><div class="hint">${cur.hint}</div>
+  main.innerHTML=`<div class="top"><h1>${cur.icon} ${cur.name}${stars[cur.id]?' '+'⭐'.repeat(stars[cur.id]):''}</h1><div class="hint">${cur.hint}</div>
     <button class="btn go" id="listen">▶ Listen</button>
-    <button class="btn turn" id="myturn">🎹 My turn</button>
-    <button class="btn small" id="speed">${slow?'🐢 Slow':'🐇 Normal'}</button></div>
+    <button class="btn turn" id="myturn">🎮 Play game</button>
+    <button class="btn small" id="speed">${slow?'🐢 Slow':'🐇 Normal'}</button>
+    <div class="hud" id="hud"><span id="hPts">🎯 0</span><span id="hStreak">🔥 0</span><span id="hLeft"></span></div></div>
     ${cur.lines.map(([n,ly])=>`<div class="line"><div class="notes">${n.split(' ').map(bubble).join('')}</div>${ly?`<div class="ly">${ly}</div>`:''}</div>`).join('')}`;
   seq=[...main.querySelectorAll('.n')];
   document.getElementById('listen').onclick=()=>mode==='listen'?stop():listen();
@@ -231,7 +254,7 @@ main.addEventListener('pointerdown',e=>{
 function setBtns(){
   const l=document.getElementById('listen'),t=document.getElementById('myturn');if(!l)return;
   l.className='btn '+(mode==='listen'?'stop':'go');l.textContent=mode==='listen'?'■ Stop':'▶ Listen';
-  t.className='btn '+(mode==='turn'?'stop':'turn');t.textContent=mode==='turn'?'■ Stop':'🎹 My turn';
+  t.className='btn '+(mode==='turn'?'stop':'turn');t.textContent=mode==='turn'?'■ Stop':'🎮 Play game';document.getElementById('hud').classList.toggle('show',mode==='turn');
 }
 function clearMarks(){seq.forEach(n=>n.classList.remove('on','done','next'));Object.values(keyEl).forEach(k=>k.classList.remove('want','down'));}
 function stop(){clearTimeout(timer);timer=null;mode=null;clearMarks();setBtns();}
@@ -252,8 +275,10 @@ function listen(){
 }
 
 /* My turn: the next note glows on the song and on the piano; play the right key to move on */
+let round=0,streak=0,misses=0,startLevel='';
+function hud(){document.getElementById('hPts').textContent='🎯 '+round;document.getElementById('hStreak').textContent='🔥 '+streak;document.getElementById('hLeft').textContent='🎵 '+(seq.length-pos)+' left';}
 function myTurn(){
-  stop();mode='turn';pos=0;setBtns();mark();
+  stop();mode='turn';pos=0;round=0;streak=0;misses=0;startLevel=levelOf(points);setBtns();mark();hud();
 }
 function mark(){
   seq.forEach((n,i)=>{n.classList.toggle('done',i<pos);n.classList.toggle('next',i===pos);});
@@ -263,12 +288,20 @@ function mark(){
 function onKey(n){
   if(mode!=='turn')return;
   const want=seq[pos].dataset.note;
-  if(n===want){pos++;if(pos>=seq.length)return win();mark();}
-  else press(want,'oops',300);
+  if(n===want){
+    const el=seq[pos];streak++;let pts=10,combo=streak%5===0;if(combo)pts+=10;
+    round+=pts;addPoints(pts,el,combo);pos++;hud();
+    if(pos>=seq.length)return win();mark();
+  }else{press(want,'oops',300);streak=0;misses++;hud();}
 }
 function win(){
-  const id=cur.id;stop();stars[id]=true;store.set('pianoStars',stars);renderTabs();
-  document.getElementById('partyText').textContent=`You played ${cur.name}! You got a star ⭐`;
+  const id=cur.id,st=misses===0?3:misses<=3?2:1,bonus=st*20;
+  round+=bonus;addPoints(bonus);const lvlUp=levelOf(points)!==startLevel;
+  stop();stars[id]=Math.max(stars[id]||0,st);store.set('pianoStars',stars);renderTabs();
+  document.getElementById('partyStars').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);
+  document.getElementById('partyTitle').textContent=lvlUp?'New level!':st===3?'Perfect!':'Shabash!';
+  document.getElementById('partyText').textContent=lvlUp?`You are now ${levelOf(points)}!`:st===3?`No mistakes in ${cur.name}!`:`You played ${cur.name}! Try for 3 stars with no mistakes.`;
+  document.getElementById('partyPts').textContent=`+${round} points (bonus +${bonus})`;
   document.getElementById('party').classList.add('show');
   ['C4','E4','G4','C5'].forEach((n,i)=>setTimeout(()=>tone(n),i*130));
 }
