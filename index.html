@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Piano Songs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, few words, giant letters a 7-year-old can read from the piano bench
+   IDEA: a sheet taped above the piano, like colored note stickers on the keys
+   PICTURE: big rainbow note bubbles, a colored keyboard and a staircase of the tune
+   COLOUR and TYPE: one rainbow color per note on white paper; Fredoka rounded letters
+   LAYOUT: title strip, two song cards side by side, keyboard band, staircase band; fits one printed page */
+:root{color-scheme:light dark;--bg:light-dark(#fff3d6,#1d1733);--paper:#fff;--ink:#2a2140;--soft:#6b6180;
+--C:#e53935;--D:#fb8c00;--E:#fdd835;--F:#43a047;--G:#1e88e5;--A:#5e35b1;--B:#d81b60}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Fredoka,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{max-width:860px;margin:clamp(12px,3vw,32px) auto;background:var(--paper);color:var(--ink);border-radius:22px;padding:clamp(16px,3vw,34px);box-shadow:0 10px 40px #0002}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;margin-bottom:14px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0;font-weight:700}
+h1 span{display:inline-block}
+.name{font-size:18px;color:var(--soft)}
+.name b{display:inline-block;width:150px;border-bottom:2px dashed #b9b0cc}
+.songs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{border:3px solid #eee4fb;border-radius:20px;padding:14px 14px 10px;background:#fbf8ff}
+.card.hb{background:#fff8ef;border-color:#ffe6c4}
+h2{font-size:24px;margin:0 0 2px;font-weight:600}
+.hint{font-size:14px;color:var(--soft);margin:0 0 10px}
+.line{margin:0 0 12px}
+.notes{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+.gap{width:14px}
+.n{display:flex;flex-direction:column;align-items:center;width:44px}
+.b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700;color:#fff;box-shadow:inset 0 -4px 0 #0002}
+.b.E{color:#3b2f00}
+.b.hi{outline:3px solid currentColor;outline-offset:-8px}
+.b.sharp{background:#222!important;color:#fff;border:4px solid var(--F);font-size:19px}
+.s{font-size:13px;color:var(--soft);margin-top:2px;font-weight:500}
+.up{font-size:13px;color:var(--soft);margin-top:2px;font-weight:600}
+.ly{font-size:15px;color:var(--soft);margin-top:3px;font-style:italic}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--soft);margin-top:4px}
+.key i{font-style:normal;display:inline-flex;align-items:center;gap:6px}
+.mini{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.band{margin-top:16px;border-radius:20px;padding:12px 14px;background:#f4fbff;border:3px solid #dceffd}
+.band h2{font-size:22px}
+.kb svg,.st svg{display:block;width:100%;height:auto}
+.st{background:#f6fff4;border-color:#d9f2d4}
+.more{margin-top:16px}
+.card.tw{background:#f3f9ff;border-color:#d6eafc}.card.od{background:#f4fff6;border-color:#d4f0da}.card.jb{background:#fff5f7;border-color:#fbd9e1}
+.links{background:#fffbea;border-color:#fdeeb0}.links ul{margin:4px 0;padding-left:22px;font-size:18px}.links a{color:#5e35b1;font-weight:600}
+@media(max-width:600px){.b{width:38px;height:38px;font-size:20px}.n{width:38px}.notes{gap:5px}}
+@media print{
+  @page{size:auto;margin:8mm}
+  body{background:#fff}
+  .sheet{margin:0;max-width:none;box-shadow:none;padding:0;border-radius:0}
+  .songs{grid-template-columns:1fr 1fr}
+  .card,.band{break-inside:avoid}
+  header{margin-bottom:8px}h1{font-size:36px}
+  .card{padding:10px 12px 4px}.line{margin:0 0 7px}.hint{margin:0 0 6px}
+  .b{width:36px;height:36px;font-size:20px}.n{width:36px}.notes{gap:4px}
+  .band{margin-top:10px;padding:8px 12px}
+  #kb{height:180px}#st{height:150px}
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <h1><span>My Piano</span> <span>Songs</span></h1>
+    <div class="name">Played by <b>&nbsp;</b></div>
+  </header>
+
+  <section class="songs">
+    <div class="card">
+      <h2>Mary Had a Little Lamb</h2>
+      <p class="hint">Start on the red C. Sa = C.</p>
+      <div id="mary"></div>
+    </div>
+    <div class="card hb">
+      <h2>Happy Birthday</h2>
+      <p class="hint">Start on the orange D.</p>
+      <div id="hb"></div>
+      <div class="key">
+        <i><span class="mini" style="background:#222;border:2px solid var(--F)">F#</span> black key just right of F</i>
+        <i><span class="mini" style="background:var(--C);outline:2px solid #fff;outline-offset:-5px">C</span> ring = the next one to the right (high)</i>
+      </div>
+    </div>
+  </section>
+
+  <section class="songs more">
+    <div class="card tw">
+      <h2>Twinkle Twinkle Little Star</h2>
+      <p class="hint">Start on the red C. Sa = C.</p>
+      <div id="tw"></div>
+    </div>
+    <div class="card od">
+      <h2>Ode to Joy</h2>
+      <p class="hint">Start on the yellow E.</p>
+      <div id="od"></div>
+    </div>
+    <div class="card jb">
+      <h2>Jingle Bells (chorus)</h2>
+      <p class="hint">Start on the yellow E.</p>
+      <div id="jb"></div>
+    </div>
+  </section>
+
+  <section class="band kb">
+    <h2>Find the notes</h2>
+    <svg id="kb" viewBox="0 0 640 200" role="img" aria-label="Piano keyboard with C D E F G A B and Sa Re Ga Ma Pa Dha Ni labels"></svg>
+  </section>
+
+  <section class="band st">
+    <h2>Mary's staircase</h2>
+    <p class="hint">Each block is one note. Higher block = higher note, further right on the piano.</p>
+    <svg id="st" viewBox="0 0 640 170" role="img" aria-label="Staircase picture of Mary Had a Little Lamb"></svg>
+  </section>
+  <section class="band links">
+    <h2>Print and practice</h2>
+    <ul>
+      <li><a href="my-piano-songs.pdf">My Piano Songs (PDF to print)</a></li>
+      <li><a href="weekly-practice-chart.html">Weekly practice chart</a> · <a href="weekly-practice-chart.pdf">PDF</a></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+{
+const COL={C:'var(--C)',D:'var(--D)',E:'var(--E)',F:'var(--F)',G:'var(--G)',A:'var(--A)',B:'var(--B)'};
+const HEX={C:'#e53935',D:'#fb8c00',E:'#fdd835',F:'#43a047',G:'#1e88e5',A:'#5e35b1',B:'#d81b60'};
+const SAR={C:'Sa',D:'Re',E:'Ga',F:'Ma',G:'Pa',A:'Dha',B:'Ni'};
+
+const mary=[
+  {n:'E D C D E E E',ly:'Ma - ry had a lit - tle lamb'},
+  {n:'D D D , E G G',ly:'lit - tle lamb,  lit - tle lamb'},
+  {n:'E D C D E E E',ly:'Ma - ry had a lit - tle lamb, its'},
+  {n:'E D D E D C',ly:'fleece was white as snow'}
+];
+const hb=[
+  {n:'D D E D G F#',ly:'Hap - py birth - day to you'},
+  {n:'D D E D A G',ly:'Hap - py birth - day to you'},
+  {n:'D D D^ B G F# E',ly:'Hap - py birth - day dear _____'},
+  {n:'C^ C^ B G , A G',ly:'Hap - py birth - day to you!'}
+];
+
+const bubble=(t,sar)=>{
+  if(t===',')return '<div class="gap"></div>';
+  const hi=t.endsWith('^'),sharp=t.includes('#'),L=t[0];
+  const cls='b '+L+(hi?' hi':'')+(sharp?' sharp':'');
+  const style=sharp?'':` style="background:${COL[L]};${hi?'outline-color:#fff':''}"`;
+  const label=sharp?'F#':L;
+  const under=sar&&!sharp?`<span class="s">${SAR[L]}</span>`:(hi?'<span class="up">high</span>':(sharp?'<span class="up">black</span>':''));
+  return `<div class="n"><div class="${cls}"${style}>${label}</div>${under}</div>`;
+};
+const song=(lines,sar)=>lines.map(l=>`<div class="line"><div class="notes">${l.n.split(' ').map(t=>bubble(t,sar)).join('')}</div><div class="ly">${l.ly}</div></div>`).join('');
+document.getElementById('mary').innerHTML=song(mary,true);
+document.getElementById('hb').innerHTML=song(hb,false);
+const tw=[
+  {n:'C C G G A A G',ly:'Twin - kle twin - kle lit - tle star'},
+  {n:'F F E E D D C',ly:'how I won - der what you are'},
+  {n:'G G F F E E D',ly:'Up a - bove the world so high'},
+  {n:'G G F F E E D',ly:'like a dia - mond in the sky'},
+  {n:'C C G G A A G',ly:'Twin - kle twin - kle lit - tle star'},
+  {n:'F F E E D D C',ly:'how I won - der what you are'}
+];
+const od=[
+  {n:'E E F G , G F E D',ly:''},
+  {n:'C C D E , E D D',ly:''},
+  {n:'E E F G , G F E D',ly:''},
+  {n:'C C D E , D C C',ly:''}
+];
+const jb=[
+  {n:'E E E , E E E',ly:'Jin - gle bells, jin - gle bells'},
+  {n:'E G C D E',ly:'jin - gle all the way'},
+  {n:'F F F F F E E E E',ly:'Oh what fun it is to ride in a'},
+  {n:'E D D E D , G',ly:'one horse o - pen sleigh, hey!'},
+  {n:'E E E , E E E',ly:'Jin - gle bells, jin - gle bells'},
+  {n:'E G C D E',ly:'jin - gle all the way'},
+  {n:'F F F F F E E E E',ly:'Oh what fun it is to ride in a'},
+  {n:'G G F D C',ly:'one horse o - pen sleigh!'}
+];
+document.getElementById('tw').innerHTML=song(tw,true);
+document.getElementById('od').innerHTML=song(od,true);
+document.getElementById('jb').innerHTML=song(jb,true);
+
+/* keyboard: C D E F G A B + high C D */
+const whites=['C','D','E','F','G','A','B','C','D'];
+const kw=640/whites.length, kh=190;
+let k='';
+whites.forEach((L,i)=>{
+  const x=i*kw, hi=i>=7, c=HEX[L];
+  k+=`<rect x="${x+1}" y="4" width="${kw-2}" height="${kh-6}" rx="8" fill="#fff" stroke="#3a3150" stroke-width="2"/>`;
+  k+=`<circle cx="${x+kw/2}" cy="${kh-58}" r="22" fill="${c}"${hi?' stroke="#fff" stroke-width="3"':''}/>`;
+  if(hi)k+=`<circle cx="${x+kw/2}" cy="${kh-58}" r="15" fill="none" stroke="#fff" stroke-width="3"/>`;
+  k+=`<text x="${x+kw/2}" y="${kh-50}" text-anchor="middle" font-size="24" font-weight="700" fill="${L==='E'?'#3b2f00':'#fff'}">${L}</text>`;
+  k+=`<text x="${x+kw/2}" y="${kh-14}" text-anchor="middle" font-size="17" font-weight="600" fill="#3a3150">${hi?'high '+SAR[L]:SAR[L]}</text>`;
+});
+/* black keys sit after C D F G A (and high C) */
+[0,1,3,4,5,7].forEach(i=>{
+  const x=(i+1)*kw-kw*0.3, isFs=i===3;
+  k+=`<rect x="${x}" y="4" width="${kw*0.6}" height="98" rx="5" fill="#222"${isFs?' stroke="#43a047" stroke-width="4"':''}/>`;
+  if(isFs)k+=`<text x="${x+kw*0.3}" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">F#</text>`;
+});
+document.getElementById('kb').innerHTML=k;
+
+/* staircase of Mary: height by step on the keyboard */
+const STEP={C:1,D:2,E:3,F:4,G:5};
+const tune=mary.flatMap(l=>l.n.split(' ').filter(t=>t!==','));
+const sw=640/tune.length, base=160, u=30;
+let s=`<line x1="0" y1="${base}" x2="640" y2="${base}" stroke="#bfb6d2" stroke-width="2"/>`;
+tune.forEach((L,i)=>{
+  const h=STEP[L]*u, x=i*sw+1.5;
+  s+=`<rect x="${x}" y="${base-h}" width="${sw-3}" height="${h}" rx="4" fill="${HEX[L]}" opacity=".9"/>`;
+  s+=`<text x="${x+(sw-3)/2}" y="${base-h+16}" text-anchor="middle" font-size="13" font-weight="700" fill="${L==='E'?'#3b2f00':'#fff'}">${L}</text>`;
+});
+document.getElementById('st').innerHTML=s;
+}
+</script>
+</body>
+</html>
